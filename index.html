@@ -13,7 +13,12 @@
   button { font: inherit; font-size: 20px; color: #f0e6d2; background: #1e2328; border: 1px solid #c8aa6e; padding: 12px 34px; cursor: pointer; } button:hover, button:focus-visible { background: #2d343b; }
   a { color: #c8aa6e; }
   [hidden] { display: none !important; }
+  #friends { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(1, 10, 19, .6); }
+  #friends > div { width: min(520px, 90vw); box-sizing: border-box; padding: 26px; background: #06141f; border: 1px solid #785a28; display: flex; flex-direction: column; gap: 14px; } #friends h2 { margin: 0; color: #c8aa6e; font-weight: 400; letter-spacing: .06em; }
+  #fr-link { font: 15px Consolas, monospace; padding: 10px; color: #f0e6d2; background: #010a13; border: 1px solid #785a28; width: 100%; box-sizing: border-box; } #friends .row { display: flex; gap: 10px; flex-wrap: wrap; } #friends button { font-size: 16px; padding: 9px 18px; } #fr-stop { margin-left: auto; border-color: #785a28; color: #a09b8c; }
 </style>
+<script src="peerjs.min.js"></script>
+<script src="friends.js?df8c69c7"></script>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
@@ -26,6 +31,14 @@
   <p id="hint" hidden>Full screen is best: in a window the browser keeps some keys, such as Ctrl and a number, for itself.</p>
   <p><a href="CREDITS.md" target="_blank" rel="noopener">Art and font credits</a></p>
 </div>
+<div id="friends" role="dialog" aria-labelledby="fr-title" hidden><div>
+  <h2 id="fr-title">Invite friends</h2>
+  <p>Send this link to up to eight friends. They play in your world with their own characters, for as long as you keep this page open.</p>
+  <input id="fr-link" readonly aria-label="Invitation link">
+  <p id="fr-state" role="status"></p>
+  <p>Your browsers connect to each other, so friends can see your internet address and you can see theirs. Only invite people you trust.</p>
+  <div class="row"><button id="fr-copy">Copy link</button><button id="fr-done">Back to the game</button><button id="fr-stop">Stop inviting</button></div>
+</div></div>
 <script>
   const $ = id => document.getElementById(id), canvas = $('unity-canvas'), say = t => { $('say').textContent = t; }, stop = t => { say(t); $('bar').hidden = true; };
   let playing = false; const PARTS = 6; // web.py cuts the data file up, since free hosts refuse big ones, and writes here how many pieces there are
@@ -44,13 +57,13 @@
   else if (!gl) stop('This browser has no WebGL 2. Try a current Chrome, Edge or Firefox, with hardware acceleration switched on.');
   else if (!gl.getExtension('WEBGL_compressed_texture_s3tc')) stop('This graphics card cannot read the game\'s textures. Try another computer.');
   else {
-    const s = document.createElement('script'); s.src = 'Build/895897b49da80e5aed7ac24d7dff6359.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
-    s.onload = () => whole('Build/ac3fed0d35f8d4fc4626677e0468cc15.data.unityweb', 137969134).then(data => createUnityInstance(canvas, {
-      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/2ec605da0876ab707d9fcc9482236f02.framework.js.unityweb', codeUrl: 'Build/9c5fe5045a07497b5e3d2914fd7739b2.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
+    const s = document.createElement('script'); s.src = 'Build/8b3219d8ada18c6442fb5a8909706b85.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
+    s.onload = () => whole('Build/323ef7681f78b2157b60effd42e6b2a7.data.unityweb', 137973645).then(data => createUnityInstance(canvas, {
+      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/1e3db2d3f74c7fa105f2b33938464f08.framework.js.unityweb', codeUrl: 'Build/c82a839aaa12e2031246d68afb82fb89.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
       companyName: "Wildmarch", productName: "Wildmarch", productVersion: "1.0",
       devicePixelRatio: 1, autoSyncPersistentDataPath: true, webglContextAttributes: { powerPreference: 'high-performance' },
       showBanner: (m, type) => { if (type === 'error') { $('cover').hidden = false; stop(m); } }
-    }, p => fill(.8 + .2 * p))).then(u => { window.game = u; say('Everything is here.'); $('bar').hidden = true; $('full').hidden = $('window').hidden = $('hint').hidden = false; $('full').focus(); }).catch(e => stop('The game could not start: ' + e));
+    }, p => fill(.8 + .2 * p))).then(u => { window.game = u; say(friends.invited() ? 'A friend has invited you to their world.' : 'Everything is here.'); $('bar').hidden = true; $('full').hidden = $('window').hidden = $('hint').hidden = false; $('full').focus(); }).catch(e => stop('The game could not start: ' + e));
     document.body.appendChild(s);
   }
   const play = () => { playing = true; $('cover').hidden = true; canvas.focus(); };

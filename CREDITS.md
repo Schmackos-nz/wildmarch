@@ -96,3 +96,7 @@ Scans from [Poly Haven](https://polyhaven.com) (CC0).
 ## Trailer music
 
 Written in code and played with samples from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0).
+
+## Browser version
+
+Friends are linked by [PeerJS](https://peerjs.com) 1.5.5 by Michelle Bu and Eric Zhang (MIT, see `PeerJS-LICENSE.txt`).
