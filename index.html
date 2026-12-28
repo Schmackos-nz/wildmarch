@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildmarch</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #010a13; color: #cdbe91; font: 16px/1.5 Georgia, serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; display: block; }
+  #cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; box-sizing: border-box; background: radial-gradient(circle at 50% 35%, #0b2233, #010a13 70%); }
+  h1 { font-size: clamp(38px, 8vw, 76px); letter-spacing: .14em; margin: 0; color: #c8aa6e; font-weight: 400; }
+  p { margin: 0; color: #a09b8c; max-width: 34em; }
+  #bar { width: min(420px, 80vw); height: 8px; border: 1px solid #785a28; } #fill { height: 100%; width: 0; background: #0ac8b9; }
+  button { font: inherit; font-size: 20px; color: #f0e6d2; background: #1e2328; border: 1px solid #c8aa6e; padding: 12px 34px; cursor: pointer; } button:hover, button:focus-visible { background: #2d343b; }
+  a { color: #c8aa6e; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="cover">
+  <h1>WILDMARCH</h1>
+  <p id="say">Fetching the world. The first visit takes the longest.</p>
+  <div id="bar"><div id="fill"></div></div>
+  <button id="full" hidden>Play full screen</button>
+  <button id="window" hidden>Play in the window</button>
+  <p id="hint" hidden>Full screen is best: in a window the browser keeps some keys, such as Ctrl and a number, for itself.</p>
+  <p><a href="CREDITS.md" target="_blank" rel="noopener">Art and font credits</a></p>
+</div>
+<script>
+  const $ = id => document.getElementById(id), canvas = $('unity-canvas'), say = t => { $('say').textContent = t; }, stop = t => { say(t); $('bar').hidden = true; };
+  let playing = false; const PARTS = 6; // web.py cuts the data file up, since free hosts refuse big ones, and writes here how many pieces there are
+  const fill = p => { $('fill').style.width = 100 * p + '%'; };
+  async function whole(url, size) {
+    let got = 0; const pieces = [];
+    for (let i = 0; i < PARTS; i++) {
+      const r = await fetch(url + '.' + i); if (!r.ok) throw new Error('part ' + i + ' of the game is missing'); const from = r.body.getReader(), bits = [];
+      for (;;) { const { done, value } = await from.read(); if (done) break; bits.push(value); got += value.length; fill(.8 * got / size); }
+      pieces.push(new Blob(bits));
+    }
+    return URL.createObjectURL(new Blob(pieces));
+  }
+  const phone = !matchMedia('(any-pointer: fine)').matches, gl = document.createElement('canvas').getContext('webgl2');
+  if (phone) stop('Wildmarch needs a computer with a mouse and keyboard.');
+  else if (!gl) stop('This browser has no WebGL 2. Try a current Chrome, Edge or Firefox, with hardware acceleration switched on.');
+  else if (!gl.getExtension('WEBGL_compressed_texture_s3tc')) stop('This graphics card cannot read the game\'s textures. Try another computer.');
+  else {
+    const s = document.createElement('script'); s.src = 'Build/895897b49da80e5aed7ac24d7dff6359.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
+    s.onload = () => whole('Build/ac3fed0d35f8d4fc4626677e0468cc15.data.unityweb', 137969134).then(data => createUnityInstance(canvas, {
+      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/2ec605da0876ab707d9fcc9482236f02.framework.js.unityweb', codeUrl: 'Build/9c5fe5045a07497b5e3d2914fd7739b2.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
+      companyName: "Wildmarch", productName: "Wildmarch", productVersion: "1.0",
+      devicePixelRatio: 1, autoSyncPersistentDataPath: true, webglContextAttributes: { powerPreference: 'high-performance' },
+      showBanner: (m, type) => { if (type === 'error') { $('cover').hidden = false; stop(m); } }
+    }, p => fill(.8 + .2 * p))).then(u => { window.game = u; say('Everything is here.'); $('bar').hidden = true; $('full').hidden = $('window').hidden = $('hint').hidden = false; $('full').focus(); }).catch(e => stop('The game could not start: ' + e));
+    document.body.appendChild(s);
+  }
+  const play = () => { playing = true; $('cover').hidden = true; canvas.focus(); };
+  $('window').onclick = play;
+  $('full').onclick = async () => { play(); try { await document.documentElement.requestFullscreen(); if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(); } catch (e) { console.warn(e); } canvas.focus(); };
+  addEventListener('beforeunload', e => { if (playing) e.preventDefault(); });
+  // Holding right mouse turns the camera. The mouse is captured while it does, or it would stop at the edge of the screen.
+  let turn = null; const locked = () => document.pointerLockElement === canvas, free = () => { turn = null; if (locked()) document.exitPointerLock(); };
+  canvas.addEventListener('mousedown', e => { if (e.button === 2) turn = { x: e.clientX, y: e.clientY, asked: false }; });
+  addEventListener('mousemove', e => {
+    if (!turn) return; if (!(e.buttons & 2)) return free(); if (turn.asked || Math.hypot(e.clientX - turn.x, e.clientY - turn.y) < 4) return;
+    turn.asked = true; const p = canvas.requestPointerLock(); if (p) p.catch(() => {});
+  }, true);
+  addEventListener('mouseup', e => { if (e.button === 2) free(); }, true); addEventListener('blur', free);
+  document.addEventListener('pointerlockchange', () => { if (locked() && !turn) document.exitPointerLock(); }); // let go before the browser had answered
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
