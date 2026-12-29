@@ -64,9 +64,9 @@
   else if (!gl) stop('This browser has no WebGL 2. Try a current Chrome, Edge or Firefox, with hardware acceleration switched on.');
   else if (!gl.getExtension('WEBGL_compressed_texture_s3tc')) stop('This graphics card cannot read the game\'s textures. Try another computer.');
   else {
-    const s = document.createElement('script'); s.src = 'Build/06c52b935237c865b5ca2fa6f8618112.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
-    s.onload = () => whole('Build/a5ff2e7fb2f84a50641d5e6381b8f18b.data.unityweb', 139640099).then(data => createUnityInstance(canvas, {
-      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/25ef439a867392dcf0c62f9904d56a12.framework.js.unityweb', codeUrl: 'Build/67f24716e3729ddcebe58cf3761df6a4.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
+    const s = document.createElement('script'); s.src = 'Build/66f5e1d17e95b0a34a74a5fd797dd13d.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
+    s.onload = () => whole('Build/68b4f943bbbb800343aaba1266f7b4af.data.unityweb', 139643992).then(data => createUnityInstance(canvas, {
+      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/2e914ad46eab727d4fdb2f932bef2fb3.framework.js.unityweb', codeUrl: 'Build/b290f06203f659cc056759428f0a9dbf.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
       companyName: "Wildmarch", productName: "Wildmarch", productVersion: "1.0",
       devicePixelRatio: 1, autoSyncPersistentDataPath: true, webglContextAttributes: { powerPreference: 'high-performance' },
       showBanner: (m, type) => { if (type === 'error') { $('cover').hidden = false; stop(m); } }
@@ -77,14 +77,14 @@
   $('window').onclick = play;
   $('full').onclick = async () => { play(); try { await document.documentElement.requestFullscreen(); if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(); } catch (e) { console.warn(e); } canvas.focus(); };
   addEventListener('beforeunload', e => { if (playing) e.preventDefault(); });
-  // Holding right mouse turns the camera. The mouse is captured while it does, or it would stop at the edge of the screen.
+  // Holding a mouse button turns the camera: right anywhere, left when the game says the world is under the mouse and not a window. The mouse is captured while it does, or it would stop at the edge of the screen.
   let turn = null; const locked = () => document.pointerLockElement === canvas, free = () => { turn = null; if (locked()) document.exitPointerLock(); };
-  canvas.addEventListener('mousedown', e => { if (e.button === 2) turn = { x: e.clientX, y: e.clientY, asked: false }; });
+  canvas.addEventListener('mousedown', e => { if (!turn && (e.button === 2 || e.button === 0 && window.overWorld)) turn = { x: e.clientX, y: e.clientY, asked: false }; });
   addEventListener('mousemove', e => {
-    if (!turn) return; if (!(e.buttons & 2)) return free(); if (turn.asked || Math.hypot(e.clientX - turn.x, e.clientY - turn.y) < 4) return;
+    if (!turn) return; if (!(e.buttons & 3)) return free(); if (turn.asked || Math.hypot(e.clientX - turn.x, e.clientY - turn.y) < 4) return;
     turn.asked = true; const p = canvas.requestPointerLock(); if (p) p.catch(() => {});
   }, true);
-  addEventListener('mouseup', e => { if (e.button === 2) free(); }, true); addEventListener('blur', free);
+  addEventListener('mouseup', e => { if (!(e.buttons & 3)) free(); }, true); addEventListener('blur', free);
   document.addEventListener('pointerlockchange', () => { if (locked() && !turn) document.exitPointerLock(); }); // let go before the browser had answered
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 </script>
