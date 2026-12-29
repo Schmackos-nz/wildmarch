@@ -83,7 +83,9 @@ From the [MakeHuman community](https://static.makehumancommunity.org/assets/asse
 - MedievalDress by punkduck
 - long alpha7 by Unknown, adaptation by punkduck
 
-Released as CC0, with thanks: the MakeHuman base body, skins and hair by the MakeHuman team, and clothes by Donitz, MRT, Rehman Polanski, culturalibre, grinsegold.
+The bodies, faces, skin, eyes, brows and lashes of people are Wildmarch's own, sculpted by `Tools/sculpt.py`. Their joints and the way skin follows them come from the MakeHuman base body, so that these clothes fit.
+
+Released as CC0, with thanks: the MakeHuman base body and hair by the MakeHuman team, and clothes by Donitz, MRT, Rehman Polanski, culturalibre, grinsegold.
 
 ## Movement
 

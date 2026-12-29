@@ -64,9 +64,9 @@
   else if (!gl) stop('This browser has no WebGL 2. Try a current Chrome, Edge or Firefox, with hardware acceleration switched on.');
   else if (!gl.getExtension('WEBGL_compressed_texture_s3tc')) stop('This graphics card cannot read the game\'s textures. Try another computer.');
   else {
-    const s = document.createElement('script'); s.src = 'Build/2cb0ca956b960691bb88c3bcea8b525a.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
-    s.onload = () => whole('Build/d8d862b2bf688a85d03da7c299f38dd1.data.unityweb', 138198057).then(data => createUnityInstance(canvas, {
-      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/25ef439a867392dcf0c62f9904d56a12.framework.js.unityweb', codeUrl: 'Build/f8c2ce4c1b3e616c77fa533290353ffa.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
+    const s = document.createElement('script'); s.src = 'Build/06c52b935237c865b5ca2fa6f8618112.loader.js'; s.onerror = () => stop('The game files did not arrive. Reload the page to try again.');
+    s.onload = () => whole('Build/a5ff2e7fb2f84a50641d5e6381b8f18b.data.unityweb', 139640099).then(data => createUnityInstance(canvas, {
+      dataUrl: data, cacheControl: () => 'no-store', frameworkUrl: 'Build/25ef439a867392dcf0c62f9904d56a12.framework.js.unityweb', codeUrl: 'Build/67f24716e3729ddcebe58cf3761df6a4.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
       companyName: "Wildmarch", productName: "Wildmarch", productVersion: "1.0",
       devicePixelRatio: 1, autoSyncPersistentDataPath: true, webglContextAttributes: { powerPreference: 'high-performance' },
       showBanner: (m, type) => { if (type === 'error') { $('cover').hidden = false; stop(m); } }
