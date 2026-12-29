@@ -4,9 +4,10 @@ Wildmarch uses free art. Everything below was converted, resized, recoloured or 
 
 ## Fonts
 
-[SIL Open Font License 1.1](https://openfontlicense.org/). The licence files are `Barlow-OFL.txt` and `Cinzel-OFL.txt`, beside the fonts in `Assets/Wildmarch/Resources/Fonts/` and beside this file in the browser version.
+[SIL Open Font License 1.1](https://openfontlicense.org/). The licence files are `Barlow-OFL.txt` (Barlow and Barlow Condensed) and `Damion-OFL.txt`, beside the fonts in `Assets/Wildmarch/Resources/Fonts/` and beside this file in the browser version.
 
-- [Cinzel](https://github.com/NDISCOVER/Cinzel) by the Cinzel Project Authors, cut to one weight
+- [Damion](https://github.com/googlefonts/damionFont) by the Damion Project Authors
+- [Barlow Condensed](https://github.com/jpt/barlow) by the Barlow Project Authors
 - [Barlow](https://github.com/jpt/barlow) by the Barlow Project Authors, medium and bold, renamed as one family
 
 ## Models
